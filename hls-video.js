@@ -11,6 +11,7 @@
         loadTimeout: 15e3,
         preferNativeHls: !1,
         hlsStartLevel: 0,
+        hlsStartHeight: 720,
         preloadHlsJs: !0,
         ...e,
       }),
@@ -428,12 +429,24 @@
         (e.disableRemotePlayback = !0),
         await new Promise((r, o) => {
           let s = !1;
+          const h = Number(this.options.hlsStartHeight) || 0;
           const a = new i({
             capLevelToPlayerSize: !0,
             startLevel: this.options.hlsStartLevel,
             maxBufferLength: 15,
             maxMaxBufferLength: 30,
+            autoStartLoad: !(h > 0),
           });
+          // Start on the first rendition at or above hlsStartHeight (720p by default)
+          // instead of the lowest one, so playback doesn't open pixelated.
+          h > 0 &&
+            a.once(i.Events.MANIFEST_PARSED, () => {
+              const l = a.levels || [];
+              let n = l.findIndex((e) => (e.height || 0) >= h);
+              (n < 0 && (n = l.length - 1),
+                n >= 0 && (a.startLevel = n),
+                a.startLoad());
+            });
           (this.hlsInstances.set(e, a),
             a.on(i.Events.ERROR, (t, r) => {
               r.fatal &&
