@@ -431,7 +431,9 @@
           let s = !1;
           const h = Number(this.options.hlsStartHeight) || 0;
           const a = new i({
-            capLevelToPlayerSize: !0,
+            // Off: hls.js sizes the cap from the element box and ignores
+            // object-fit: cover cropping, so background videos got too low a rendition.
+            capLevelToPlayerSize: !1,
             startLevel: this.options.hlsStartLevel,
             maxBufferLength: 15,
             maxMaxBufferLength: 30,
